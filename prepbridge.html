@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepBridge — Non-Profit GDPI Mentorship Platform</title>
+  <style>
+    :root {
+      --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f0f2f8; --border: #e2e6f0;
+      --text: #141926; --muted: #5a647a; --primary: #2948ff; --primary-soft: #eef1ff;
+      --emerald: #0f8b60; --emerald-soft: #e8f7f1; --amber: #b45309; --amber-soft: #fef3c7;
+      --red: #b91c1c; --red-soft: #fee2e2; --radius: 12px;
+      --shadow: 0 2px 10px rgba(20, 25, 38, 0.05);
+      --shadow-lg: 0 16px 36px rgba(20, 25, 38, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .brand-badge { background: var(--primary); color: #fff; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 0.9rem; }
+    .brand-tag { font-size: 0.72rem; font-weight: 600; color: var(--emerald); background: var(--emerald-soft); padding: 2px 8px; border-radius: 999px; }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .zone-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+    .zone-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px; white-space: nowrap; }
+    .zone-pill { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .zone-pill:hover { border-color: var(--primary); }
+    .zone-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } .sidebar { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 6px; } }
+    .sidebar { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn { text-align: left; background: transparent; border: none; padding: 10px 14px; border-radius: 10px; font-size: 0.92rem; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .nav-btn:hover { background: var(--surface); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 1.02rem; font-weight: 700; }
+    .subtext { font-size: 0.85rem; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .pill-green { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); }
+    .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #1c36e8; }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .btn-emerald:hover { background: #0b734e; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); }
+    .schedule-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--surface-2); font-size: 0.9rem; }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--primary); }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+    .progress-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    select, input[type="text"], textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.9rem; background: var(--surface); color: var(--text); }
+    textarea { min-height: 120px; resize: vertical; }
+    .timer-box { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--primary); }
+    .prompt-box { background: #141926; color: #e6ebff; padding: 14px; border-radius: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; white-space: pre-wrap; margin-top: 10px; }
+    .banner { padding: 12px 16px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .banner-info { background: var(--primary-soft); color: #1b2f99; border: 1px solid #cfd8ff; }
+    .banner-warn { background: var(--amber-soft); color: #78350f; border: 1px solid #fde68a; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #141926; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 0.86rem; box-shadow: 0 6px 20px rgba(0,0,0,0.2); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+
+    /* SCORECARD MODAL STYLES */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-window { background: var(--surface); border-radius: 16px; width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow: hidden; transform: translateY(12px); transition: transform 0.2s ease; }
+    .modal-overlay.active .modal-window { transform: translateY(0); }
+    .modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); }
+    .modal-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .modal-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .modal-subtitle { font-size: 0.82rem; color: var(--muted); }
+    .modal-close-btn { background: none; border: none; font-size: 1.5rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .modal-close-btn:hover { background: var(--surface-2); color: var(--text); }
+    .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); flex-wrap: wrap; }
+    
+    .scorecard-type-tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .type-tab-btn { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.85rem; font-weight: 600; padding: 7px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+    .type-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .rubric-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: var(--surface); transition: border-color 0.15s; }
+    .rubric-card:hover { border-color: #cbd5e1; }
+    .rubric-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+    .rubric-title { font-size: 0.94rem; font-weight: 700; color: var(--text); }
+    .rubric-badge { font-size: 0.76rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+    .rubric-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    
+    .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .rating-buttons { display: flex; gap: 6px; }
+    .rate-btn { width: 38px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; display: grid; place-items: center; }
+    .rate-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .rate-btn.selected-1, .rate-btn.selected-2 { background: var(--red); color: #fff; border-color: var(--red); }
+    .rate-btn.selected-3 { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .rate-btn.selected-4, .rate-btn.selected-5 { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    
+    .rating-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); min-width: 170px; text-align: right; }
+
+    .summary-box { background: var(--surface-2); border-radius: 12px; padding: 16px; margin: 18px 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .summary-metric { display: flex; flex-direction: column; }
+    .summary-value { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .verdict-tag { font-size: 0.85rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+    .feedback-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    .feedback-label { font-size: 0.84rem; font-weight: 700; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+
+    /* MY PROFILE SECTION STYLES */
+    .profile-hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; padding: 22px 24px; background: linear-gradient(135deg, #ffffff 0%, #f1f4ff 100%); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .avatar-wrap { display: flex; align-items: center; gap: 16px; }
+    .avatar-badge { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, #1732d8 100%); color: #fff; font-size: 1.4rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(41, 72, 255, 0.28); flex-shrink: 0; }
+    .profile-meta-title { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .profile-meta-subtitle { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    .stat-pill-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .stat-pill { background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+    
+    .profile-quick-stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .stat-metric-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; text-align: center; min-width: 105px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .stat-metric-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .stat-metric-lbl { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 3px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .form-label { font-size: 0.82rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .form-help { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 540px) { .grid-4 { grid-template-columns: 1fr; } }
+    
+    .segmented-toggle { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+    .segmented-btn { border: none; background: transparent; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; color: var(--muted); border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+    .segmented-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); font-weight: 700; }
+
+    .call-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
+    .call-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface); transition: all 0.15s; display: flex; flex-direction: column; gap: 8px; }
+    .call-card.shortlisted { border-color: #3b82f6; background: #fbfdff; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08); }
+    .call-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+    .call-card-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .call-card-check input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PB</div>
+      <div>PrepBridge <span class="brand-tag">Non-Profit GDPI</span></div>
+    </div>
+    <div class="topbar-controls">
+      <div id="priorityPill" class="pill pill-green">Priority: High · 0 Penalty Pts</div>
+      <select id="roleSwitch" style="width:auto; padding:6px 10px; font-size:0.84rem;" onchange="switchRole()">
+        <option value="student">View as: Student (Aspirant)</option>
+        <option value="mentor">View as: Mentor (IIM Student)</option>
+      </select>
+    </div>
+  </header>
+
+  <nav class="zone-bar">
+    <span class="zone-label">Prep Zone:</span>
+    <button class="zone-pill active" onclick="setZone('General', this)">General Prep</button>
+    <button class="zone-pill" onclick="setZone('IIM Ahmedabad', this)">IIM Ahmedabad</button>
+    <button class="zone-pill" onclick="setZone('IIM Bangalore', this)">IIM Bangalore</button>
+    <button class="zone-pill" onclick="setZone('IIM Calcutta', this)">IIM Calcutta</button>
+    <button class="zone-pill" onclick="setZone('IIM Kozhikode', this)">IIM Kozhikode</button>
+    <button class="zone-pill" onclick="setZone('XLRI Jamshedpur', this)">XLRI</button>
+  </nav>
+
+  <main class="container">
+    <aside class="sidebar" id="studentNav">
+      <button class="nav-btn active" onclick="showTab('today', this)">Today Dashboard</button>
+      <button class="nav-btn" onclick="showTab('gd', this)">Daily GD Rooms</button>
+      <button class="nav-btn" onclick="showTab('wat', this)">WAT Practice & AI</button>
+      <button class="nav-btn" onclick="showTab('pi', this)">AI Mock PI</button>
+      <button class="nav-btn" onclick="showTab('mentors', this)">Mentors & Converters</button>
+      <button class="nav-btn" onclick="showTab('profile', this)">My Profile</button>
+    </aside>
+
+    <section id="mainContent">
+      <!-- TODAY DASHBOARD -->
+      <div id="tab-today" class="tab-panel">
+        <div class="banner banner-info" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div><strong>Active Zone: <span class="active-zone-name">General Prep</span></strong> — All WATs, AI mocks, and converter lists reflect this zone.</div>
+            <span class="subtext" id="todayProfileSubtext">Profile: Athira B. · B.Com (Hons) · Fresher · CAT 98.4%ile</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="jumpToTab('profile')">Edit Profile ✎</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Today's Schedule</div><span class="pill pill-blue">2 Events</span></div>
+            <div class="schedule-item">
+              <div><div style="font-weight:600;">Daily GD · IIM Kozhikode</div><div class="subtext">8:00 PM · 7/10 Confirmed · Topic auto-assigned</div></div>
+              <button id="gdCheckInBtn" class="btn btn-primary btn-sm" onclick="confirmCheckIn()">Confirm I'm In (T-15)</button>
+            </div>
+            <div class="schedule-item">
+              <div><div style="font-weight:600;">1-on-1 Mock PI · Ananya R.</div><div class="subtext">9:30 PM · Matched: Commerce / IIM K</div></div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" onclick="showToast('Opening Google Meet link...')">Join Meet</button>
+                <button class="btn btn-outline btn-sm" onclick="openScorecardModal('pi', studentProfile ? studentProfile.name : 'Athira B.', true)">View Rubric</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Today's Prep Checklist</div><span class="subtext" id="checklistCount">1/3 done</span></div>
+            <label class="checklist-item"><input type="checkbox" checked onchange="updateChecklist(this)" /><span class="done-text">Log newly released IIM K & XLRI shortlist calls</span></label>
+            <label class="checklist-item"><input type="checkbox" onchange="updateChecklist(this)" /><span>Complete 1 timed WAT (20 min) in <span class="active-zone-name">General Prep</span></span></label>
+            <label class="checklist-item"><input type="checkbox" id="scorecardChecklist" onchange="updateChecklist(this)" /><span id="scorecardActionText"><em>From Scorecard:</em> Tighten "Why MBA after B.Com?" to 60s</span></label>
+          </div>
+        </div>
+
+        <!-- RECENT MENTOR SCORECARD PREVIEW -->
+        <div class="card" id="studentScorecardCard">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Latest Mentor Scorecard & Feedback</div>
+              <div class="subtext" id="studentScorecardMeta">Evaluated by Ananya Raghavan (IIM K) · Mock PI</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="studentScoreBadge" class="pill pill-green" style="font-size:0.86rem; font-weight:700;">21 / 25 · 84%</span>
+              <button class="btn btn-primary btn-sm" onclick="openScorecardModal('pi', studentProfile ? studentProfile.name : 'Athira B.', true)">View Full Rubric Breakdown</button>
+            </div>
+          </div>
+          <div class="grid-2" style="background:var(--surface-2); border-radius:10px; padding:14px; margin-bottom:12px;">
+            <div>
+              <div style="font-weight:700; font-size:0.86rem; color:var(--emerald); margin-bottom:4px;">★ Top Strengths</div>
+              <p class="subtext" id="studentScorecardStrengths" style="color:var(--text); line-height:1.4;">Crisp articulation and strong grasp of core banking concepts (repo rate mechanics & balance sheet impact).</p>
+            </div>
+            <div>
+              <div style="font-weight:700; font-size:0.86rem; color:var(--red); margin-bottom:4px;">⚠ Key Blindspots</div>
+              <p class="subtext" id="studentScorecardBlindspots" style="color:var(--text); line-height:1.4;">Rambled slightly when defending why general management right after college instead of CA. Defense was slightly apologetic.</p>
+            </div>
+          </div>
+          <div class="banner banner-info" style="margin-bottom:0;">
+            <div><strong>48-Hour Action Plan:</strong> <span id="studentScorecardAction">Refine the 60-second "Why MBA without work-ex" narrative. Practice speaking at 130 WPM with steady eye contact.</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Where You Left Off</div><span class="subtext">Pick up right where you paused</span></div>
+          <div class="grid-2">
+            <div class="schedule-item" style="margin-bottom:0;">
+              <div style="flex:1;"><div style="font-weight:600;">WAT Bank · <span class="active-zone-name">General Prep</span></div><div class="subtext">4 of 15 topics practiced · Next: Topic #5</div><div class="progress-track"><div class="progress-fill" style="width:27%;"></div></div></div>
+              <button class="btn btn-sm" onclick="jumpToTab('wat')">Resume</button>
+            </div>
+            <div class="schedule-item" style="margin-bottom:0;">
+              <div style="flex:1;"><div style="font-weight:600;">AI Mock PI · Commerce Fresher</div><div class="subtext">Paused after Q3 · Resume session</div><div class="progress-track"><div class="progress-fill" style="width:60%; background:var(--emerald);"></div></div></div>
+              <button class="btn btn-sm" onclick="jumpToTab('pi')">Resume</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAILY GD ROOMS -->
+      <div id="tab-gd" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">On-Demand Daily GD Opt-In</div><div class="subtext">Select all windows you can attend today. Rooms of 6–10 lock at T-2 hours.</div></div><span class="pill pill-blue">Zone: <span class="active-zone-name">General Prep</span></span></div>
+          <div class="grid-2">
+            <div>
+              <label class="checklist-item"><input type="checkbox" checked /> 6:00 PM – 6:30 PM IST</label>
+              <label class="checklist-item"><input type="checkbox" checked /> 8:00 PM – 8:30 PM IST (Highest Overlap)</label>
+              <label class="checklist-item"><input type="checkbox" /> 9:30 PM – 10:00 PM IST</label>
+            </div>
+            <div>
+              <label class="checklist-item"><input type="checkbox" checked /> Allow Mixed-Call fallback if &lt;6 people at T-2 hrs</label>
+              <button class="btn btn-primary" style="margin-top:8px;" onclick="showToast('Opted into today\'s GD!')">Opt In for Today's GD</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Locked GD Room · 8:00 PM</div><span class="pill pill-green">Quorum Met: 7 / 10</span></div>
+          <p class="subtext" style="margin-bottom:12px;"><strong>Auto-Assigned Topic:</strong> "Quick commerce profitability vs. kirana displacement: regulation or free market?"</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="reqMentorBtn" class="btn btn-emerald" onclick="requestMentor()">Request a Mentor for This Room</button>
+            <button class="btn" onclick="showToast('Launching 15-min Peer-Moderated Timer...')">Start Peer-Moderated Mode</button>
+            <button class="btn btn-outline" onclick="openScorecardModal('gd', 'GD Room #2 (General / IIM K)', true)">View GD Rubric (1–5)</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">No-Show Penalty & Priority Rules</div><button class="btn btn-sm" onclick="simulatePenalty()">Simulate Missed GD (+3 pts)</button></div>
+          <table>
+            <thead><tr><th>Action</th><th>Penalty</th><th>Impact on Other Events</th></tr></thead>
+            <tbody>
+              <tr><td>Grace Cancel (2+ hrs before)</td><td>0 pts</td><td>No impact · High Priority maintained</td></tr>
+              <tr><td>Late Cancel (&lt;2 hrs before)</td><td>+1 pt</td><td>Warning only</td></tr>
+              <tr><td>No-Show (missed at T+5 min)</td><td>+3 pts</td><td>Waitlist-only for 7 days (6+ pts = 7-day cooldown)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WAT PRACTICE -->
+      <div id="tab-wat" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Historical WAT Bank · <span class="active-zone-name">General Prep</span></div></div>
+            <select id="watTopicSelect" style="width:auto;" onchange="updateWatTopic()">
+              <option value="opinion">2025 · Opinion: "AI regulation will stifle emerging-market startups."</option>
+              <option value="abstract">2024 · Abstract: "Silence is sometimes the loudest argument."</option>
+              <option value="case">2025 · Data/Case: "Tier-2 EV adoption vs. charging infrastructure gap."</option>
+            </select>
+          </div>
+          <div class="banner banner-info" id="watRulesBox"><div><strong>Rules of Thumb (Opinion WAT):</strong> Clear stance in 2 lines → 2 supporting pillars → 1 counter-argument + rebuttal → 2-line conclusion.</div></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+            <div class="timer-box" id="watTimer">20:00</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" onclick="setTimer(15)">15 Min</button>
+              <button class="btn btn-sm" onclick="setTimer(20)">20 Min</button>
+              <button class="btn btn-primary btn-sm" onclick="toggleTimer()" id="timerToggleBtn">Start Timer</button>
+              <button class="btn btn-sm" onclick="setTimer(20)">Reset</button>
+            </div>
+          </div>
+          <textarea id="watText" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Write your timed WAT response here (spellcheck disabled)..." oninput="countWords()"></textarea>
+          <div class="subtext" style="margin-top:6px;">Word count: <strong id="wordCount">0</strong> words</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Handwritten WAT Image Upload & GenAI Prompt</div><span class="pill pill-blue">Works with any GenAI</span></div>
+          <input type="file" accept="image/*" onchange="handleWatImage(this)" />
+          <div id="watImgStatus" class="subtext" style="margin-top:6px;"></div>
+          <div class="prompt-box" id="watGenAiPrompt"></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="copyWatPrompt()">Copy GenAI Evaluation Prompt</button>
+        </div>
+      </div>
+
+      <!-- AI MOCK PI -->
+      <div id="tab-pi" class="tab-panel hidden">
+        <div class="banner banner-warn"><div><strong>Supplemental Practice Notice:</strong> AI feedback is calibrated to be constructive and balanced—use it alongside human mentor sessions.</div></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Tagged Transcript Filter (Reddit & B-School KB)</div><span class="pill pill-green">Filtered by School, Year & Background</span></div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label class="subtext">Transcript Year</label><select><option>2025–2026 (Current Format)</option><option>2024</option></select></div>
+            <div><label class="subtext">Candidate Background</label>
+              <select id="piBg" onchange="updateAiQuestion()">
+                <option value="commerce">Commerce Fresher (B.Com / CA / Eco)</option>
+                <option value="it">IT / Software Work-Ex (2+ yrs)</option>
+                <option value="mech">Core Engineering Fresher</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-item" style="background:var(--surface-2); border:none;">
+            <div><div class="subtext">AI Panelist Question · <span class="active-zone-name">General Prep</span></div><div id="aiQuestionText" style="font-weight:600; margin-top:4px;"></div></div>
+          </div>
+          <textarea placeholder="Type your structured answer here..." style="min-height:100px; margin-top:10px;"></textarea>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="document.getElementById('aiFeedbackBox').classList.remove('hidden')">Get Calibrated AI Feedback</button>
+          <div id="aiFeedbackBox" class="card hidden" style="margin-top:14px; background:var(--emerald-soft); border-color:#a7f3d0;">
+            <div style="font-weight:700; color:var(--emerald); margin-bottom:4px;">Constructive AI Feedback (Supplemental Practice)</div>
+            <p class="subtext" style="color:#064e3b;"><strong>What worked:</strong> Clear structure and direct answer.<br/><strong>What to tighten:</strong> Add one recent business example and trim your intro by 15 seconds.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENTORS & CONVERTERS -->
+      <div id="tab-mentors" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Primary Background-Matched Mentor</div><span class="pill pill-green">94% Profile Match</span></div>
+          <div class="schedule-item" style="margin-bottom:0;">
+            <div><div style="font-weight:700;">Ananya Raghavan · IIM Kozhikode (PGP '26)</div><div class="subtext">Matched via: B.Com (Hons) · Fresher · Also converted IIM L, XLRI</div></div>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Booking request sent to Ananya!')">Book 1-on-1 Mock PI</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Reachable Converter Directory · <span class="active-zone-name">General Prep</span></div></div>
+            <input type="text" id="dirSearch" placeholder="Filter by school, stream, or work-ex..." style="width:240px;" oninput="renderDirectory()" />
+          </div>
+          <table><thead><tr><th>Converter</th><th>Converted B-Schools</th><th>Background</th><th>Email Outreach</th></tr></thead><tbody id="dirBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- MY PROFILE & B-SCHOOL CALLS -->
+      <div id="tab-profile" class="tab-panel hidden">
+        <!-- HERO SUMMARY CARD -->
+        <div class="profile-hero">
+          <div class="avatar-wrap">
+            <div class="avatar-badge" id="profAvatar">AB</div>
+            <div>
+              <div class="profile-meta-title" id="profHeroName">Athira B.</div>
+              <div class="profile-meta-subtitle" id="profHeroSubtitle">B.Com (Hons) · Shri Ram College of Commerce (SRCC) · Fresher</div>
+              <div class="stat-pill-group">
+                <span class="stat-pill" id="heroCatBadge">🎯 CAT: 98.40%ile</span>
+                <span class="stat-pill" id="heroDiversityBadge">★ AC-4 Commerce (+5 Diversity)</span>
+                <span class="stat-pill" id="heroGenderBadge">♀ Female (+2-5 Pts)</span>
+                <span class="stat-pill" id="heroWorkexBadge">🎓 Fresher Candidate</span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-quick-stats">
+            <div class="stat-metric-box">
+              <div class="stat-metric-val" id="metricAcadsRating">9 / 9 / 8</div>
+              <div class="stat-metric-lbl">Acads Rating</div>
+            </div>
+            <div class="stat-metric-box">
+              <div class="stat-metric-val" id="metricCallsCount">5 Calls</div>
+              <div class="stat-metric-lbl">Shortlisted</div>
+            </div>
+            <div class="stat-metric-box">
+              <div class="stat-metric-val" id="metricCompleteness">96%</div>
+              <div class="stat-metric-lbl">Profile Ready</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS TOOLBAR -->
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveStudentProfile()">💾 Save Profile Changes</button>
+            <button class="btn btn-emerald" onclick="copyProfileSummary()">📋 Copy GDPI Summary</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨 Print / PDF</button>
+          </div>
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="resetSampleProfile()">Reset to Sample Profile</button>
+          </div>
+        </div>
+
+        <!-- 1. PERSONAL DETAILS & B-SCHOOL CRITERIA -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">1. Personal Details & B-School Category Demographics</div>
+              <div class="subtext">Core identification and category criteria used by IIMs & top B-schools for composite scoring</div>
+            </div>
+            <span class="pill pill-blue">Shortlist Criteria</span>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="profName">Full Candidate Name</label>
+              <input type="text" id="profName" value="Athira B." oninput="updateProfileLive()" placeholder="e.g. Athira B." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profEmail">Email Address</label>
+              <input type="text" id="profEmail" value="athira.b@prepbridge.org" placeholder="e.g. yourname@domain.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profPhone">Mobile / WhatsApp</label>
+              <input type="text" id="profPhone" value="+91 98765 43210" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="profCategory">Reservation / Quota Category</label>
+              <select id="profCategory" onchange="updateProfileLive()">
+                <option value="General" selected>General / Open (GEN)</option>
+                <option value="NC-OBC">OBC-NCL (Non-Creamy Layer)</option>
+                <option value="SC">Scheduled Caste (SC)</option>
+                <option value="ST">Scheduled Tribe (ST)</option>
+                <option value="EWS">Economically Weaker Section (EWS)</option>
+                <option value="PwD">Person with Benchmark Disability (PwD)</option>
+              </select>
+              <span class="form-help">Critical for cutoff thresholds across IIMs and XLRI</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profGender">Gender & Gender Diversity</label>
+              <select id="profGender" onchange="updateProfileLive()">
+                <option value="Female" selected>Female (+2 to 5 pts Gender Diversity)</option>
+                <option value="Male">Male</option>
+                <option value="Other">Non-Binary / Transgender / Other</option>
+              </select>
+              <span class="form-help">Awarded in Phase-1/2 composite formulas</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profDomicile">Home State / Domicile</label>
+              <input type="text" id="profDomicile" value="Kerala, India" placeholder="e.g. Kerala, Delhi, Maharashtra" />
+              <span class="form-help">Relevant for state quotas & interview icebreakers</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profStream">Academic Diversity Classification (CAT Discipline Stream)</label>
+            <select id="profStream" onchange="updateProfileLive()">
+              <option value="commerce" selected>Non-Engineering: Commerce / Accounts / Management / BBA / B.Com (AC-4 Category)</option>
+              <option value="economics">Non-Engineering: Economics / Econometrics / Development Studies (AC-5 Category)</option>
+              <option value="arts">Non-Engineering: Arts / Humanities / Social Sciences / Journalism (AC-3 Category)</option>
+              <option value="science">Non-Engineering: Pure Sciences / Mathematics / Statistics (AC-1 Category)</option>
+              <option value="ca">Non-Engineering: Chartered Accountancy (CA) / CS / CMA Professional (AC-4)</option>
+              <option value="medicine">Non-Engineering: Medicine / BDS / Pharmacy / Biotech (AC-2 Category)</option>
+              <option value="engineering_cs">Engineering: Computer Science / IT / AI / Data Science (AC-4 Engg)</option>
+              <option value="engineering_core">Engineering: Mechanical / Civil / Electrical / Chemical (AC-4 Engg)</option>
+            </select>
+            <span class="form-help">IIM Ahmedabad, Bangalore, Kozhikode and Lucknow award up to 5 composite points for non-engineering disciplines.</span>
+          </div>
+        </div>
+
+        <!-- 2. UNDERGRADUATE & ACADEMIC RECORD -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. Area of Study, Degree & Past Academic Scores</div>
+              <div class="subtext">Undergraduate specialization, university credentials, and 10th / 12th board percentages</div>
+            </div>
+            <span id="acadsBadgePill" class="pill pill-green">Acads: 9 / 9 / 8 Rating</span>
+          </div>
+          
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="profDegree">Undergrad Degree (Area of Study)</label>
+              <input type="text" id="profDegree" value="B.Com (Hons)" oninput="updateProfileLive()" placeholder="e.g. B.Com (Hons), B.Tech CS, BA Economics" />
+              <span class="form-help">Official title on degree certificate</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profSpecialization">Major / Field of Specialization</label>
+              <input type="text" id="profSpecialization" value="Accounting & Financial Management" oninput="updateProfileLive()" placeholder="e.g. Accounting, Mechanical Engineering, Economics" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profCollege">College & University Name</label>
+              <input type="text" id="profCollege" value="Shri Ram College of Commerce (SRCC), University of Delhi" oninput="updateProfileLive()" placeholder="e.g. SRCC, Delhi University" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="profGradScore">Graduation Score (CGPA / %)</label>
+              <input type="text" id="profGradScore" value="8.85 CGPA (84.1%)" oninput="updateProfileLive()" placeholder="e.g. 8.85 CGPA or 84.1%" />
+              <span class="form-help">Aggregate across all semesters</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profGradYear">Graduation Year / Batch</label>
+              <select id="profGradYear">
+                <option value="2026">Final Year (Batch of 2026)</option>
+                <option value="2025">Graduated (2025)</option>
+                <option value="2024" selected>Graduated (2024)</option>
+                <option value="2023">Graduated (2023)</option>
+                <option value="2022">Graduated (2022)</option>
+                <option value="2021">Graduated (2021 or earlier)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profPostgrad">Post-Grad / Professional Qualification</label>
+              <input type="text" id="profPostgrad" value="None (Applying with UG Degree)" placeholder="e.g. CA Inter (Both Groups), M.Sc, or None" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px; padding-top:14px; border-top:1px solid var(--surface-2);">
+            <div style="font-weight:700; font-size:0.86rem; color:var(--text); margin-bottom:10px;">Secondary & Higher Secondary Scores (10th & 12th)</div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="prof12thScore">Class 12th Score (%)</label>
+                <input type="text" id="prof12thScore" value="95.6%" oninput="updateProfileLive()" placeholder="e.g. 95.6%" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof12thStream">12th Stream & Board</label>
+                <select id="prof12thStream">
+                  <option value="Commerce (with Math)" selected>Commerce (with Math) · CBSE</option>
+                  <option value="Commerce (without Math)">Commerce (without Math) · CBSE</option>
+                  <option value="Science PCM">Science (PCM) · CBSE</option>
+                  <option value="Science PCB">Science (PCB/PCMB) · CBSE</option>
+                  <option value="Humanities / Arts">Humanities / Arts · CBSE</option>
+                  <option value="ISC Board">Commerce / Science · ISC</option>
+                  <option value="State Board">State Board</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof10thScore">Class 10th Score (%)</label>
+                <input type="text" id="prof10thScore" value="94.2%" oninput="updateProfileLive()" placeholder="e.g. 94.2%" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof10thBoard">10th Board & Year</label>
+                <select id="prof10thBoard">
+                  <option value="CBSE - 2019" selected>CBSE (2019)</option>
+                  <option value="ICSE - 2019">ICSE (2019)</option>
+                  <option value="State Board - 2019">State Board</option>
+                  <option value="Other">Other Board</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. WORK EXPERIENCE & CORPORATE FIELD -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">3. Work Experience, Corporate Field & Company Background</div>
+              <div class="subtext">Total tenure, employer details, domain/industry, and quantifiable achievements</div>
+            </div>
+            <div class="segmented-toggle">
+              <button type="button" id="btnFresher" class="segmented-btn active" onclick="setWorkexMode(true)">🎓 Fresher (0 Months)</button>
+              <button type="button" id="btnExperienced" class="segmented-btn" onclick="setWorkexMode(false)">💼 Experienced (Work-Ex)</button>
+            </div>
+          </div>
+
+          <!-- FRESHER EXPLANATION -->
+          <div id="fresherNoticeBox" class="banner banner-info" style="margin-bottom:0;">
+            <div>
+              <strong>🎓 Applying as a Fresh Graduate / Zero Work-Ex:</strong>
+              <div class="subtext" style="color:var(--text); margin-top:4px; line-height:1.4;">
+                B-School interview panels will grill freshers on undergraduate academic fundamentals, project thesis, collegiate leadership (PORs), and your rationale for <em>"Why an MBA right after graduation without corporate experience?"</em>.
+                <br />If you have completed full-time employment, click <strong>Experienced (Work-Ex)</strong> above to log your company, industry, and tenure.
+              </div>
+            </div>
+          </div>
+
+          <!-- EXPERIENCED FORM CONTAINER -->
+          <div id="experiencedFormBox" class="hidden">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="profWorkexMonths">
+                  <span>Total Work-Ex (in Months)</span>
+                  <span id="workexYearsBadge" class="pill pill-blue">2.0 Years</span>
+                </label>
+                <input type="number" id="profWorkexMonths" min="1" max="120" value="24" oninput="updateWorkexYearsLive()" placeholder="e.g. 24" />
+                <span class="form-help" id="workexBracketNote">Optimal B-school bracket: 24–36 months (Max weightage at IIMA, B, C, L, K)</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profCompany">Current / Most Recent Company</label>
+                <input type="text" id="profCompany" value="Deloitte Touche Tohmatsu India" oninput="updateProfileLive()" placeholder="e.g. Deloitte, Infosys, Tata Motors, ITC, Startup name" />
+                <span class="form-help">Organization name on payslip / offer letter</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profIndustry">Industry / Corporate Field</label>
+                <select id="profIndustry" onchange="updateProfileLive()">
+                  <option value="IT / Software Development">IT Services / Software & Tech</option>
+                  <option value="Management Consulting">Management Consulting & Strategy</option>
+                  <option value="BFSI / Investment Banking" selected>BFSI (Banking, Financial Services, FinTech)</option>
+                  <option value="FMCG / Retail & Consumer Goods">FMCG, Retail & Consumer Products</option>
+                  <option value="Automotive & Manufacturing">Automotive, Manufacturing & Core Engineering</option>
+                  <option value="Product & High-Growth Startups">Product Management & High-Growth Startups</option>
+                  <option value="E-Commerce & Supply Chain">E-Commerce & Supply Chain Logistics</option>
+                  <option value="Healthcare & Life Sciences">Healthcare, Pharma & Life Sciences</option>
+                  <option value="Public Sector / PSU / Govt">Public Sector, PSU & Government</option>
+                  <option value="Other / Family Business">Family Business / Entrepreneurship</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="profRole">Designation / Job Role</label>
+                <input type="text" id="profRole" value="Associate Financial Analyst" oninput="updateProfileLive()" placeholder="e.g. Associate Consultant, SDE-1, Financial Analyst" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profTenure">Work Tenure / Dates</label>
+                <input type="text" id="profTenure" value="July 2024 – Present (16 months)" placeholder="e.g. July 2023 – July 2025" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profPrevCompany">Previous Employer (if any)</label>
+                <input type="text" id="profPrevCompany" placeholder="e.g. Cognizant (10 months as Systems Engineer)" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profWorkexBullets">Key Responsibilities & Quantifiable Achievements (PI Resume Bullets)</label>
+              <textarea id="profWorkexBullets" placeholder="Draft 2-3 impactful bullet points using the STAR method (Action verbs + Metrics):&#10;• Led valuation modeling and statutory compliance review for 4 banking clients, improving turnaround efficiency by 25%.&#10;• Automated journal voucher verification saving 8 man-hours weekly." style="min-height:90px;">Led valuation modeling and statutory compliance review for 4 banking clients, improving turnaround efficiency by 25%. Automated journal voucher verification in Excel/Python saving 8 man-hours weekly.</textarea>
+              <span class="form-help">These points will be queried by interviewers and during AI Mock PI grilling.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ENTRANCE EXAM SCORES & SECTIONALS -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">4. Competitive Entrance Exams (CAT, XAT, GMAT)</div>
+              <div class="subtext">Overall percentile and sectional breakdown used for shortlist cutoffs</div>
+            </div>
+            <span class="pill pill-blue">Primary: CAT 2025</span>
+          </div>
+          <div class="grid-4">
+            <div class="form-group">
+              <label class="form-label" for="profCatOverall">CAT Overall %ile</label>
+              <input type="text" id="profCatOverall" value="98.40" oninput="updateProfileLive()" placeholder="e.g. 98.40" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profCatVarc">VARC %ile</label>
+              <input type="text" id="profCatVarc" value="99.12" placeholder="e.g. 99.12" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profCatDilr">DILR %ile</label>
+              <input type="text" id="profCatDilr" value="94.50" placeholder="e.g. 94.50" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profCatQa">QA %ile</label>
+              <input type="text" id="profCatQa" value="96.20" placeholder="e.g. 96.20" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:6px;">
+            <div class="form-group">
+              <label class="form-label" for="profXat">XAT Percentile</label>
+              <input type="text" id="profXat" value="97.80" placeholder="e.g. 97.80" />
+              <span class="form-help">XLRI BM / HRM admissions</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profGmat">GMAT Score (Classic / Focus)</label>
+              <input type="text" id="profGmat" placeholder="e.g. 720 or Focus 665" />
+              <span class="form-help">SPJIMR, ISB & Executive PGP</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profOtherExams">Other Exams (NMAT / SNAP)</label>
+              <input type="text" id="profOtherExams" value="NMAT: 254 · SNAP: 99.1%ile" placeholder="e.g. NMAT: 254" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. TARGET B-SCHOOL CALLS & INTERVIEW TRACKER -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">5. Target B-School Calls & Interview Status Tracker</div>
+              <div class="subtext">Check off the calls you've received and track your interview conversion status</div>
+            </div>
+            <span class="pill pill-green" id="activeCallsBadge">5 Calls Active</span>
+          </div>
+
+          <div class="call-cards-grid" id="callCardsGrid">
+            <!-- Dynamically populated / interactive B-school cards -->
+          </div>
+        </div>
+
+        <!-- 6. EXTRACURRICULARS, PORS & CERTIFICATIONS -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">6. Extracurriculars, Positions of Responsibility (POR) & Certifications</div>
+              <div class="subtext">Highlights that differentiate your CV during B-School PI grilling and SPJIMR form filling</div>
+            </div>
+            <span class="pill pill-blue">CV Spike Factors</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="profPors">Positions of Responsibility (PORs)</label>
+            <textarea id="profPors" placeholder="List leadership roles in college societies, committees, or clubs...&#10;e.g. Placement Coordinator, College Placement Cell (managed 45+ company recruitment drives); Head of Editorial Board, Commerce Journal." style="min-height:75px;">Placement Coordinator, College Placement Cell (managed 45+ company recruitment drives); Head of Editorial Board, Annual Commerce Journal.</textarea>
+            <span class="form-help">B-schools look for ownership, stakeholder management, and conflict resolution in PORs.</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="profCertifications">Professional Certifications</label>
+              <textarea id="profCertifications" placeholder="e.g. CFA Level 1 Candidate; Bloomberg Market Concepts (BMC); Advanced Financial Modeling (NSE Academy); AWS Cloud Practitioner." style="min-height:75px;">CFA Level 1 Candidate; Bloomberg Market Concepts (BMC) Certified; Advanced Financial Modeling (NSE Academy).</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profExtracurriculars">Sports, Debating, Arts & Volunteering</label>
+              <textarea id="profExtracurriculars" placeholder="e.g. National Semi-Finalist, Shri Ram Economics Debate 2023; University Badminton Team Captain; Core Volunteer with Robin Hood Army." style="min-height:75px;">National Semi-Finalist, Shri Ram Economics Debate 2023; College Badminton Team Captain; Core Volunteer with Robin Hood Army (hunger relief drives).</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. MASTER PI PITCH & "WHY MBA" SCRIPTING -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">7. Master PI Narrative & Interview Scripting</div>
+              <div class="subtext">Your prepared narratives for the high-frequency opening questions in every B-School interview</div>
+            </div>
+            <span class="pill pill-amber">Interview Anchors</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="profElevatorPitch">60-Second "Tell Me About Yourself" (Elevator Pitch)</label>
+            <textarea id="profElevatorPitch" placeholder="Crisp 60-second walkthrough: Academics → College Leadership → Key Passion → Why MBA hook..." style="min-height:85px;">I am a B.Com (Hons) graduate from SRCC with a strong academic foundation in financial markets and accounting. As Placement Coordinator in college, I led corporate outreach for 45+ premier recruiters, which ignited my passion for strategic problem solving. I am now pursuing an MBA to bridge analytical finance with large-scale corporate management and strategy consulting.</textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="profWhyMba">"Why MBA?" Core Narrative</label>
+              <textarea id="profWhyMba" placeholder="Why an MBA now, and why not continue on your existing academic or career path?..." style="min-height:85px;">While my commerce degree provided solid groundwork in financial statements and corporate finance, tackling broader enterprise strategy requires formal training in marketing, operations, and organizational leadership. An MBA gives me the multidisciplinary toolkit, case-method rigour, and high-caliber peer cohort needed to accelerate into management consulting.</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profCareerGoals">Short-Term & Long-Term Career Goals</label>
+              <textarea id="profCareerGoals" placeholder="Short-term post-MBA role and 5-10 year long-term leadership aspiration..." style="min-height:85px;">Short-term: Management Consulting / Corporate Strategy Associate at a leading global consultancy (MBB/Tier-1). Long-term: Lead strategic initiatives or venture investments in emerging market consumer businesses.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. USER-CONTROLLED PRIVACY & RETENTION -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">8. User-Controlled Data Retention & Privacy Settings</div>
+              <div class="subtext">Choose whether to keep or auto-delete your SOPs, WAT images, and mock interview recordings</div>
+            </div>
+            <span class="pill pill-green">Privacy Protected</span>
+          </div>
+          <div class="grid-2">
+            <label class="checklist-item" style="cursor:pointer;">
+              <input type="radio" name="retention" checked onchange="showToast('Saved: Auto-delete 30 days after season.')" />
+              <span><strong>Auto-Delete:</strong> Automatically purge all my WAT uploads and mock recordings 30 days after this admission season ends.</span>
+            </label>
+            <label class="checklist-item" style="cursor:pointer;">
+              <input type="radio" name="retention" onchange="showToast('Saved: Retain my data.')" />
+              <span><strong>Retain My Data:</strong> Keep my interview prep history saved across sessions.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- BOTTOM SAVE BAR -->
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px; padding:16px 20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); flex-wrap:wrap;">
+          <div>
+            <strong>Ready to apply changes?</strong>
+            <span class="subtext" style="display:block;">Your updated profile will synchronize across Today Dashboard, AI Mock PI, and Mentor rubrics.</span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" onclick="resetSampleProfile()">Reset Changes</button>
+            <button class="btn btn-primary" onclick="saveStudentProfile()">💾 Save & Apply Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENTOR VIEW -->
+      <div id="mentorView" class="hidden">
+        <div class="banner banner-info">
+          <div><strong>Mentor Today Dashboard · Ananya Raghavan (IIM K)</strong></div>
+          <button id="pauseBtn" class="btn btn-sm" onclick="toggleMentorPause()">Pause Availability: OFF</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Today's Mentor Schedule</div>
+            <div class="schedule-item">
+              <div>
+                <div style="font-weight:600;">1-on-1 Mock PI · <span id="mentorMenteeName">Athira B.</span></div>
+                <div class="subtext" id="mentorMenteeSubtext">9:30 PM · B.Com Fresher · IIM K Call</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openScorecardModal('pi', studentProfile ? studentProfile.name : 'Athira B.', false)">Submit 1–5 Scorecard</button>
+            </div>
+            <div class="schedule-item">
+              <div>
+                <div style="font-weight:600;">Upcoming Mock PI · Rohan Sharma</div>
+                <div class="subtext">Tomorrow, 7:00 PM · Software Work-ex · IIM A & B Calls</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="openScorecardModal('pi', 'Rohan Sharma', false)">Evaluate Candidate</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Finalized GD Rooms Requesting a Mentor</div>
+            <div class="schedule-item">
+              <div>
+                <div style="font-weight:600;">IIM K GD Room #2 · 8:00 PM</div>
+                <div class="subtext">7/10 Confirmed · Needs 1 moderator</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-emerald btn-sm" onclick="showToast('Accepted GD Room #2!')">Accept Request</button>
+                <button class="btn btn-primary btn-sm" onclick="openScorecardModal('gd', 'GD Room #2 (7 Aspirants)', false)">Score GD Room</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Scorecard Evaluation History</div>
+              <div class="subtext">Recent rubric evaluations submitted by you</div>
+            </div>
+            <span class="pill pill-blue" id="mentorHistoryCount">1 Scorecard Logged</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Candidate / Room</th><th>Type</th><th>Total Score</th><th>Verdict</th><th>Action</th></tr>
+            </thead>
+            <tbody id="mentorHistoryBody">
+              <tr>
+                <td id="mentorHistoryMenteeCell"><strong>Athira B.</strong> (B.Com Fresher)</td>
+                <td><span class="pill pill-blue">Mock PI</span></td>
+                <td><strong>21 / 25</strong> (84%)</td>
+                <td><span class="pill pill-green">Likely Convert</span></td>
+                <td><button class="btn btn-sm" onclick="openScorecardModal('pi', studentProfile ? studentProfile.name : 'Athira B.', false)">Edit / View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INTERACTIVE 1-5 MENTOR SCORECARD MODAL -->
+  <div id="scorecardModal" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-title" id="modalTitle">Candidate Evaluation Scorecard</div>
+          <div class="modal-subtitle" id="modalSubtitle">Candidate: Athira B. · Evaluator: Ananya R. (IIM K)</div>
+        </div>
+        <button class="modal-close-btn" onclick="closeScorecardModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="scorecard-type-tabs">
+          <button id="typeTabPi" class="type-tab-btn active" onclick="switchScorecardType('pi')">Personal Interview (PI) Rubric</button>
+          <button id="typeTabGd" class="type-tab-btn" onclick="switchScorecardType('gd')">Group Discussion (GD) Rubric</button>
+        </div>
+
+        <div id="readOnlyBanner" class="banner banner-info hidden" style="margin-bottom:14px;">
+          <div><strong>Aspirant View Mode:</strong> This is the rubric feedback submitted by your mentor.</div>
+        </div>
+
+        <!-- DYNAMIC RUBRIC CRITERIA CONTAINER -->
+        <div id="rubricsContainer"></div>
+
+        <!-- AGGREGATE SCORE & RECOMMENDATION SUMMARY -->
+        <div class="summary-box">
+          <div class="summary-metric">
+            <span class="subtext">Total Rubric Score</span>
+            <span class="summary-value" id="totalScoreDisplay">21 <span style="font-size:1.1rem; color:var(--muted); font-weight:500;">/ 25</span></span>
+          </div>
+          <div style="flex:1; max-width:240px; margin:0 12px;">
+            <div class="subtext" style="display:flex; justify-content:space-between;">
+              <span>Score Benchmark</span>
+              <strong id="percentageDisplay">84%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="summaryProgressFill" class="progress-fill" style="width:84%; background:var(--emerald);"></div>
+            </div>
+          </div>
+          <div>
+            <span id="verdictBadge" class="verdict-tag pill-green">Likely Convert</span>
+          </div>
+        </div>
+
+        <!-- QUALITATIVE FEEDBACK SECTION -->
+        <div class="feedback-grid">
+          <div>
+            <label class="feedback-label">★ Top 2 Strengths (What impressed the panel?)</label>
+            <textarea id="feedbackStrengths" placeholder="e.g. Crisp structure, solid understanding of repo rate mechanics, calm posture under grilling..." style="min-height:70px;"></textarea>
+          </div>
+          <div>
+            <label class="feedback-label">⚠ Key Blindspots / Red Flags (What could cost a convert?)</label>
+            <textarea id="feedbackBlindspots" placeholder="e.g. Rambled on 'Why MBA after B.Com?', slightly defensive tone when pressed on work-ex gap..." style="min-height:70px;"></textarea>
+          </div>
+          <div>
+            <label class="feedback-label">🎯 Action Plan & Re-test Recommendation (48-hr homework)</label>
+            <textarea id="feedbackAction" placeholder="e.g. Condense Why MBA elevator pitch to 45 seconds; read RBI monetary policy bulletin..." style="min-height:60px;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" onclick="closeScorecardModal()">Close</button>
+        <div id="mentorActionButtons" style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="saveScorecard(true)">Save Draft</button>
+          <button class="btn btn-primary" onclick="saveScorecard(false)">Submit & Notify Aspirant ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentZone = 'General Prep', penaltyPoints = 0, timerSeconds = 1200, timerInterval = null, mentorPaused = false;
+    let currentScorecardType = 'pi', currentCandidate = 'Athira B.', isScorecardReadOnly = false;
+
+    // RUBRIC CRITERIA DEFINITIONS (PI & GD)
+    const RUBRIC_DATA = {
+      pi: [
+        {
+          id: 'clarity',
+          title: '1. Clarity, Structure & Articulation',
+          desc: 'Structured thinking (e.g. PREP, STAR), vocal projection, conciseness, avoiding filler words.',
+          descriptions: {
+            1: 'Rambling, disorganized thoughts, lacks core message',
+            2: 'Frequent hesitation, loose structure, difficult to follow',
+            3: 'Satisfactory clarity, answers logically with minor drift',
+            4: 'Crisp, structured delivery, highlights main takeaways well',
+            5: 'Exceptional executive presence, razor-sharp brevity & impact'
+          }
+        },
+        {
+          id: 'domain',
+          title: '2. Domain & Academic Foundation',
+          desc: 'Conceptual rigor in undergrad discipline (B.Com, B.Tech, Economics, etc.) and core project depth.',
+          descriptions: {
+            1: 'Unable to explain basic undergraduate fundamentals',
+            2: 'Shallow recall; struggles with standard terminology',
+            3: 'Clear understanding of core concepts; answered baseline questions',
+            4: 'Deep domain command; connects theory with real-world applications',
+            5: 'Outstanding mastery; demonstrates original insights & cross-functional links'
+          }
+        },
+        {
+          id: 'whymba',
+          title: '3. "Why MBA" & Goals Coherence',
+          desc: 'Clarity of short/long-term vision, realistic gap analysis, and school-specific cultural fit.',
+          descriptions: {
+            1: 'Generic, cliché answers ("MBA gives leadership skills")',
+            2: 'Muddled timeline; disconnected goals and prior background',
+            3: 'Sound reasoning; demonstrates standard rationale for MBA',
+            4: 'Very convincing narrative; highlights clear synergy with target B-School',
+            5: 'Irrefutable story; authentic personal mission with exact career roadmap'
+          }
+        },
+        {
+          id: 'gk',
+          title: '4. Business Acumen & Macro Awareness',
+          desc: 'Knowledge of current macroeconomic shifts, industry landscape, policies, and geopolitical nuance.',
+          descriptions: {
+            1: 'Unaware of current headline affairs and economic policies',
+            2: 'Vague news awareness without data points or causal understanding',
+            3: 'Informed on major news; can articulate pros and cons',
+            4: 'Sharp analytical perspectives; quotes data and industry precedents',
+            5: 'Venture-grade business mindset; predicts second-order policy impacts'
+          }
+        },
+        {
+          id: 'stress',
+          title: '5. Poise, Humility & Handling Grilling',
+          desc: 'Composure under stress testing, admitting knowledge gaps gracefully, polite conviction.',
+          descriptions: {
+            1: 'Flustered, defensive, argues aggressively or freezes completely',
+            2: 'Visibly unsettled by counter-arguments; fakes knowledge',
+            3: 'Stays calm under mild pushback; politely acknowledges gaps',
+            4: 'Maintains smiling poise under rapid cross-examination',
+            5: 'Graceful under intense pressure; turns challenges into engaging dialogue'
+          }
+        }
+      ],
+      gd: [
+        {
+          id: 'initiation',
+          title: '1. Initiation & Scope Framing',
+          desc: 'Ability to define the problem framework (e.g. Stakeholders, PESTLE) without superficial monologues.',
+          descriptions: {
+            1: 'Irrelevant opening or forced quotes without context',
+            2: 'Narrow or biased framing that constrains discussion',
+            3: 'Good baseline opening; defines key terminology and scope',
+            4: 'Structured framework introduced; sets an inclusive tone',
+            5: 'Masterful anchor; establishes multidimensional strategic compass'
+          }
+        },
+        {
+          id: 'content',
+          title: '2. Content Depth & Data Arguments',
+          desc: 'Fact-based arguments, economic numbers, case examples, avoiding repetitive opinions.',
+          descriptions: {
+            1: 'Repetitive rhetoric with zero data or concrete examples',
+            2: 'Anecdotal assertions lacking substance',
+            3: 'Reasonable arguments backed by standard examples',
+            4: 'Strong analytical inputs with accurate business metrics',
+            5: 'Groundbreaking depth; brings fresh angles others overlooked'
+          }
+        },
+        {
+          id: 'dynamics',
+          title: '3. Group Dynamics & Active Listening',
+          desc: 'Building upon others, mediating fish markets respectfully, inviting quieter participants.',
+          descriptions: {
+            1: 'Shouts, cuts speakers off, creates chaos in the room',
+            2: 'Only waits to speak; ignores previous speaker arguments',
+            3: 'Civil participant; acknowledges peers before making points',
+            4: 'Constructive facilitator; brings diverging opinions together',
+            5: 'Natural leader; elevates entire room dynamic and steers consensus'
+          }
+        },
+        {
+          id: 'bodylang',
+          title: '4. Assertiveness, Voice & Body Language',
+          desc: 'Eye contact across the arc, firm yet calm vocal tone, non-verbal engagement.',
+          descriptions: {
+            1: 'Slouched posture, looking down, or hostile body language',
+            2: 'Overly passive or overly aggressive demeanor',
+            3: 'Decent eye contact and balanced vocal presence',
+            4: 'Commanding yet respectful tone; maintains eye contact across room',
+            5: 'Impeccable executive demeanor; commands attention effortlessly'
+          }
+        },
+        {
+          id: 'summary',
+          title: '5. Synthesis, Moderation & Conclusion',
+          desc: 'Capturing consensus, summarizing opposing tensions, delivering a fair synthesis.',
+          descriptions: {
+            1: 'Biased summary; ignores opposite viewpoints',
+            2: 'Incomplete recitation of only personal points',
+            3: 'Adequate summary covering major consensus points',
+            4: 'High-quality synthesis; balances pros, cons and forward outlook',
+            5: 'Exceptional executive synthesis; captures nuanced consensus & next steps'
+          }
+        }
+      ]
+    };
+
+    // Current scores state
+    let scorecardScores = {
+      clarity: 4,
+      domain: 4,
+      whymba: 4,
+      gk: 4,
+      stress: 5
+    };
+
+    const converters = [
+      { name: 'Ananya R.', schools: 'IIM Kozhikode, IIM L, XLRI', bg: 'B.Com (Hons) · Fresher', email: 'ananya.iimk@prepbridge.org' },
+      { name: 'Rohan Mehta', schools: 'IIM Ahmedabad, IIM B', bg: 'B.Tech CS · 2 yrs IT', email: 'rohan.iima@prepbridge.org' },
+      { name: 'Sneha Nair', schools: 'IIM Bangalore, IIM C', bg: 'CA · 1.5 yrs Audit', email: 'sneha.iimb@prepbridge.org' },
+      { name: 'Karthik V.', schools: 'IIM Calcutta, XLRI', bg: 'B.Tech Mech · 3 yrs Auto', email: 'karthik.iimc@prepbridge.org' },
+      { name: 'Meera Iyer', schools: 'IIM Kozhikode, IIM A', bg: 'BA Economics · Fresher', email: 'meera.iimk@prepbridge.org' }
+    ];
+
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+    
+    function setZone(zone, btn) {
+      currentZone = zone === 'General' ? 'General Prep' : zone;
+      document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.active-zone-name').forEach(el => el.textContent = currentZone);
+      updateWatPrompt(); updateAiQuestion(); renderDirectory();
+    }
+
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function jumpToTab(tabId) { 
+      showTab(tabId, Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick')?.includes(`'${tabId}'`))); 
+    }
+
+    function switchRole() {
+      const isMentor = document.getElementById('roleSwitch').value === 'mentor';
+      document.getElementById('studentNav').classList.toggle('hidden', isMentor);
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('mentorView').classList.toggle('hidden', !isMentor);
+      if (!isMentor) showTab('today', document.querySelector('.nav-btn'));
+    }
+
+    function confirmCheckIn() { 
+      const b = document.getElementById('gdCheckInBtn'); 
+      b.textContent = 'Checked In ✓'; 
+      b.className = 'btn btn-emerald btn-sm'; 
+      showToast('Checked in for 8:00 PM GD!'); 
+    }
+
+    function updateChecklist(cb) {
+      cb.nextElementSibling.classList.toggle('done-text', cb.checked);
+      const all = document.querySelectorAll('#tab-today .checklist-item input');
+      document.getElementById('checklistCount').textContent = `${Array.from(all).filter(x => x.checked).length}/${all.length} done`;
+    }
+
+    function requestMentor() { 
+      const b = document.getElementById('reqMentorBtn'); 
+      b.textContent = 'Mentor Ping Sent ✓'; 
+      b.disabled = true; 
+      showToast('Pinged converters for ' + currentZone); 
+    }
+
+    function simulatePenalty() {
+      penaltyPoints += 3;
+      const p = document.getElementById('priorityPill');
+      p.className = penaltyPoints >= 6 ? 'pill pill-red' : 'pill pill-amber';
+      p.textContent = (penaltyPoints >= 6 ? 'Cooldown (7d)' : 'Waitlist Priority') + ` · ${penaltyPoints} Penalty Pts`;
+      showToast('No-show recorded (+3 pts). Priority lowered.');
+    }
+
+    function updateWatTopic() {
+      const v = document.getElementById('watTopicSelect').value, box = document.getElementById('watRulesBox');
+      if (v === 'opinion') box.innerHTML = '<div><strong>Rules of Thumb (Opinion WAT):</strong> Clear stance in 2 lines → 2 supporting pillars → 1 counter-argument + rebuttal → 2-line conclusion.</div>';
+      if (v === 'abstract') box.innerHTML = '<div><strong>Rules of Thumb (Abstract WAT):</strong> Define metaphor → 2–3 dimensions (business, society, personal) → concrete examples → synthesis.</div>';
+      if (v === 'case') box.innerHTML = '<div><strong>Rules of Thumb (Data/Case WAT):</strong> Core bottleneck → trade-offs → 2–3 actionable recommendations.</div>';
+      updateWatPrompt();
+    }
+
+    function setTimer(mins) { 
+      clearInterval(timerInterval); 
+      timerInterval = null; 
+      document.getElementById('timerToggleBtn').textContent = 'Start Timer'; 
+      timerSeconds = mins * 60; 
+      renderTimer(); 
+    }
+
+    function renderTimer() { 
+      document.getElementById('watTimer').textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`; 
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerInterval) { 
+        clearInterval(timerInterval); 
+        timerInterval = null; 
+        btn.textContent = 'Resume Timer'; 
+      } else { 
+        btn.textContent = 'Pause Timer'; 
+        timerInterval = setInterval(() => { 
+          if (timerSeconds > 0) { 
+            timerSeconds--; 
+            renderTimer(); 
+          } else { 
+            clearInterval(timerInterval); 
+            showToast("Time's up!"); 
+          } 
+        }, 1000); 
+      }
+    }
+
+    function countWords() { 
+      const t = document.getElementById('watText').value.trim(); 
+      document.getElementById('wordCount').textContent = t ? t.split(/\s+/).length : 0; 
+    }
+
+    function handleWatImage(input) { 
+      if (input.files?.[0]) document.getElementById('watImgStatus').textContent = `Attached: ${input.files[0].name} — Ready to paste with prompt.`; 
+    }
+
+    function updateWatPrompt() {
+      const topic = document.getElementById('watTopicSelect').selectedOptions[0].text;
+      document.getElementById('watGenAiPrompt').textContent = `You are an IIM GDPI evaluator for ${currentZone}.\nI have uploaded image(s) of my handwritten WAT on:\n"${topic}"\n\nPlease:\n1. Transcribe unclear parts & note presentation issues.\n2. Score (1-5) on Structure, Argument Depth, Counter-Perspective & Conclusion using ${currentZone} WAT rules.\n3. Give 3 actionable edits to improve within 20 minutes.`;
+    }
+
+    function copyWatPrompt() { 
+      navigator.clipboard?.writeText(document.getElementById('watGenAiPrompt').textContent); 
+      showToast('GenAI prompt copied!'); 
+    }
+
+    function updateAiQuestion() {
+      const bg = document.getElementById('piBg').value, q = document.getElementById('aiQuestionText');
+      if (bg === 'commerce') q.textContent = `[${currentZone} · 2025] "How does a repo rate change flow through a commercial bank's balance sheet, and why an MBA right after B.Com?"`;
+      if (bg === 'it') q.textContent = `[${currentZone} · 2025] "After 2 years in software delivery, why pivot to general management instead of tech PM directly?"`;
+      if (bg === 'mech') q.textContent = `[${currentZone} · 2025] "Explain the second law of thermodynamics to a non-engineer and link it to supply-chain efficiency."`;
+    }
+
+    function renderDirectory() {
+      const q = (document.getElementById('dirSearch').value || '').toLowerCase();
+      const rows = converters.filter(c => (currentZone === 'General Prep' || c.schools.toLowerCase().includes(currentZone.toLowerCase())) && (!q || (c.name + c.schools + c.bg).toLowerCase().includes(q)));
+      document.getElementById('dirBody').innerHTML = rows.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.schools}</td><td>${c.bg}</td><td><button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${c.email}'); showToast('Copied ${c.email}')">${c.email}</button></td></tr>`).join('') || '<tr><td colspan="4" class="subtext">No converters match.</td></tr>';
+    }
+
+    function toggleMentorPause() { 
+      mentorPaused = !mentorPaused; 
+      document.getElementById('pauseBtn').textContent = 'Pause Availability: ' + (mentorPaused ? 'ON' : 'OFF'); 
+      showToast(mentorPaused ? 'Availability paused.' : 'Availability resumed.'); 
+    }
+
+    // ==========================================
+    // SCORECARD MODAL LOGIC & RUBRICS
+    // ==========================================
+
+    function openScorecardModal(type = 'pi', candidateName = '', readOnly = false) {
+      currentCandidate = candidateName || (studentProfile ? studentProfile.name : 'Athira B.');
+      isScorecardReadOnly = readOnly;
+      
+      const modal = document.getElementById('scorecardModal');
+      document.getElementById('modalTitle').textContent = (readOnly ? 'View Evaluation Rubric' : 'Candidate Evaluation Scorecard');
+      document.getElementById('modalSubtitle').textContent = `Target: ${currentCandidate} · Evaluator: Ananya Raghavan (IIM K)`;
+      
+      document.getElementById('readOnlyBanner').classList.toggle('hidden', !readOnly);
+      document.getElementById('mentorActionButtons').classList.toggle('hidden', readOnly);
+      
+      // Load saved state or default
+      loadSavedScorecardState();
+
+      switchScorecardType(type, false);
+      modal.classList.add('active');
+    }
+
+    function closeScorecardModal() {
+      document.getElementById('scorecardModal').classList.remove('active');
+    }
+
+    // Close on backdrop or Escape key
+    document.getElementById('scorecardModal').addEventListener('click', (e) => {
+      if (e.target.id === 'scorecardModal') closeScorecardModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('scorecardModal').classList.contains('active')) {
+        closeScorecardModal();
+      }
+    });
+
+    function switchScorecardType(type, resetScores = true) {
+      currentScorecardType = type;
+      document.getElementById('typeTabPi').classList.toggle('active', type === 'pi');
+      document.getElementById('typeTabGd').classList.toggle('active', type === 'gd');
+
+      const criteriaList = RUBRIC_DATA[type];
+      if (resetScores) {
+        scorecardScores = {};
+        criteriaList.forEach(c => scorecardScores[c.id] = (type === 'pi' ? 4 : 3));
+      }
+
+      renderRubricsList();
+      updateAggregateScore();
+    }
+
+    function renderRubricsList() {
+      const container = document.getElementById('rubricsContainer');
+      const criteriaList = RUBRIC_DATA[currentScorecardType];
+
+      container.innerHTML = criteriaList.map(criterion => {
+        const score = scorecardScores[criterion.id] || 3;
+        const currentDesc = criterion.descriptions[score] || '';
+
+        const buttonsHtml = [1, 2, 3, 4, 5].map(val => {
+          const isSelected = val === score;
+          const selectClass = isSelected ? `selected-${val}` : '';
+          const disabledAttr = isScorecardReadOnly ? 'disabled style="cursor:default;"' : '';
+          return `<button type="button" class="rate-btn ${selectClass}" ${disabledAttr} onclick="setRubricScore('${criterion.id}', ${val})">${val}</button>`;
+        }).join('');
+
+        return `
+          <div class="rubric-card" id="card-${criterion.id}">
+            <div class="rubric-head">
+              <span class="rubric-title">${criterion.title}</span>
+              <span class="rubric-badge pill-${getScoreColor(score)}">${score} / 5</span>
+            </div>
+            <div class="rubric-desc">${criterion.desc}</div>
+            <div class="rating-row">
+              <div class="rating-buttons">${buttonsHtml}</div>
+              <div class="rating-label" id="label-${criterion.id}">${currentDesc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Disable textareas in readOnly mode
+      document.getElementById('feedbackStrengths').readOnly = isScorecardReadOnly;
+      document.getElementById('feedbackBlindspots').readOnly = isScorecardReadOnly;
+      document.getElementById('feedbackAction').readOnly = isScorecardReadOnly;
+    }
+
+    function getScoreColor(val) {
+      if (val >= 4) return 'green';
+      if (val === 3) return 'amber';
+      return 'red';
+    }
+
+    function setRubricScore(criterionId, val) {
+      if (isScorecardReadOnly) return;
+      scorecardScores[criterionId] = val;
+      renderRubricsList();
+      updateAggregateScore();
+    }
+
+    function updateAggregateScore() {
+      const criteriaList = RUBRIC_DATA[currentScorecardType];
+      let total = 0;
+      criteriaList.forEach(c => {
+        total += (scorecardScores[c.id] || 0);
+      });
+      const max = criteriaList.length * 5;
+      const pct = Math.round((total / max) * 100);
+
+      document.getElementById('totalScoreDisplay').innerHTML = `${total} <span style="font-size:1.1rem; color:var(--muted); font-weight:500;">/ ${max}</span>`;
+      document.getElementById('percentageDisplay').textContent = `${pct}%`;
+      
+      const fill = document.getElementById('summaryProgressFill');
+      fill.style.width = `${pct}%`;
+
+      const verdictEl = document.getElementById('verdictBadge');
+      if (pct >= 80) {
+        verdictEl.className = 'verdict-tag pill-green';
+        verdictEl.textContent = 'Likely Convert (Strong)';
+        fill.style.background = 'var(--emerald)';
+      } else if (pct >= 60) {
+        verdictEl.className = 'verdict-tag pill-amber';
+        verdictEl.textContent = 'Borderline Waitlist';
+        fill.style.background = 'var(--amber)';
+      } else {
+        verdictEl.className = 'verdict-tag pill-red';
+        verdictEl.textContent = 'High Rejection Risk';
+        fill.style.background = 'var(--red)';
+      }
+    }
+
+    function saveScorecard(isDraft = false) {
+      const strengths = document.getElementById('feedbackStrengths').value.trim() || 'Solid conceptual grasp and good composure.';
+      const blindspots = document.getElementById('feedbackBlindspots').value.trim() || 'Needs clearer structuring under pressure.';
+      const action = document.getElementById('feedbackAction').value.trim() || 'Refine 60s introduction and review core fundamentals.';
+
+      const criteriaList = RUBRIC_DATA[currentScorecardType];
+      let total = 0;
+      criteriaList.forEach(c => total += (scorecardScores[c.id] || 0));
+      const max = criteriaList.length * 5;
+      const pct = Math.round((total / max) * 100);
+
+      const payload = {
+        type: currentScorecardType,
+        candidate: currentCandidate,
+        total,
+        max,
+        pct,
+        scores: { ...scorecardScores },
+        strengths,
+        blindspots,
+        action,
+        timestamp: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+
+      try {
+        localStorage.setItem('prepbridge_scorecard', JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Could not persist to localStorage', e);
+      }
+
+      applyScorecardToUI(payload);
+      closeScorecardModal();
+      showToast(isDraft ? 'Scorecard draft saved!' : 'Scorecard submitted & mentee notified!');
+    }
+
+    function applyScorecardToUI(payload) {
+      if (!payload) return;
+      
+      // Update Student Today Dashboard
+      const typeLabel = payload.type === 'pi' ? 'Mock PI' : 'Daily GD';
+      document.getElementById('studentScorecardMeta').textContent = `Evaluated by Ananya Raghavan (IIM K) · ${typeLabel} · ${payload.timestamp || 'Today'}`;
+      
+      const badge = document.getElementById('studentScoreBadge');
+      badge.textContent = `${payload.total} / ${payload.max} · ${payload.pct}%`;
+      badge.className = payload.pct >= 80 ? 'pill pill-green' : (payload.pct >= 60 ? 'pill pill-amber' : 'pill pill-red');
+      
+      document.getElementById('studentScorecardStrengths').textContent = payload.strengths;
+      document.getElementById('studentScorecardBlindspots').textContent = payload.blindspots;
+      document.getElementById('studentScorecardAction').textContent = payload.action;
+
+      // Update Checklist item directly
+      document.getElementById('scorecardActionText').innerHTML = `<em>From Scorecard:</em> ${payload.action}`;
+
+      // Update Mentor History table
+      const verdictText = payload.pct >= 80 ? 'Likely Convert' : (payload.pct >= 60 ? 'Borderline Waitlist' : 'At Risk');
+      const verdictClass = payload.pct >= 80 ? 'pill-green' : (payload.pct >= 60 ? 'pill-amber' : 'pill-red');
+      
+      const historyRow = `
+        <tr>
+          <td><strong>${payload.candidate}</strong></td>
+          <td><span class="pill pill-blue">${typeLabel}</span></td>
+          <td><strong>${payload.total} / ${payload.max}</strong> (${payload.pct}%)</td>
+          <td><span class="pill ${verdictClass}">${verdictText}</span></td>
+          <td><button class="btn btn-sm" onclick="openScorecardModal('${payload.type}', '${payload.candidate}', false)">Edit / View</button></td>
+        </tr>
+      `;
+      document.getElementById('mentorHistoryBody').innerHTML = historyRow;
+    }
+
+    function loadSavedScorecardState() {
+      try {
+        const raw = localStorage.getItem('prepbridge_scorecard');
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (data.type === currentScorecardType && data.scores) {
+            scorecardScores = { ...data.scores };
+          }
+          if (data.strengths) document.getElementById('feedbackStrengths').value = data.strengths;
+          if (data.blindspots) document.getElementById('feedbackBlindspots').value = data.blindspots;
+          if (data.action) document.getElementById('feedbackAction').value = data.action;
+          return;
+        }
+      } catch (e) {
+        console.warn('Error reading stored scorecard', e);
+      }
+
+      // Default baseline values for demo
+      document.getElementById('feedbackStrengths').value = "Crisp articulation and strong grasp of core banking concepts (repo rate mechanics & balance sheet impact).";
+      document.getElementById('feedbackBlindspots').value = "Rambled slightly when defending why general management right after college instead of CA. Defense was slightly apologetic.";
+      document.getElementById('feedbackAction').value = "Refine the 60-second 'Why MBA without work-ex' narrative. Practice speaking at 130 WPM with steady eye contact.";
+    }
+
+    // Initialize defaults on start
+    try {
+      const raw = localStorage.getItem('prepbridge_scorecard');
+      if (raw) {
+        applyScorecardToUI(JSON.parse(raw));
+      }
+    } catch(e) {}
+
+    updateWatPrompt(); 
+    updateAiQuestion(); 
+    renderDirectory();
+
+    // ==========================================
+    // STUDENT PROFILE DATA & SYNC LOGIC
+    // ==========================================
+    const DEFAULT_PROFILE = {
+      name: 'Athira B.',
+      email: 'athira.b@prepbridge.org',
+      phone: '+91 98765 43210',
+      category: 'General',
+      gender: 'Female',
+      domicile: 'Kerala, India',
+      stream: 'commerce',
+      
+      // Undergrad & Academics
+      degree: 'B.Com (Hons)',
+      specialization: 'Accounting & Financial Management',
+      college: 'Shri Ram College of Commerce (SRCC), University of Delhi',
+      gradScore: '8.85 CGPA (84.1%)',
+      gradYear: '2024',
+      postgrad: 'None (Applying with UG Degree)',
+      twelfthScore: '95.6%',
+      twelfthStream: 'Commerce (with Math)',
+      tenthScore: '94.2%',
+      tenthBoard: 'CBSE - 2019',
+
+      // Work-ex details
+      isFresher: true,
+      workexMonths: 24,
+      company: 'Deloitte Touche Tohmatsu India',
+      industry: 'BFSI / Investment Banking',
+      role: 'Associate Financial Analyst',
+      tenure: 'July 2024 – Present (16 months)',
+      workexBullets: 'Led valuation modeling and statutory compliance review for 4 banking clients, improving turnaround efficiency by 25%. Automated journal voucher verification in Excel/Python saving 8 man-hours weekly.',
+      prevCompany: '',
+
+      // Entrance Exams
+      catOverall: '98.40',
+      catVarc: '99.12',
+      catDilr: '94.50',
+      catQa: '96.20',
+      xatScore: '97.80',
+      gmatScore: '',
+      otherExams: 'NMAT: 254 · SNAP: 99.1%ile',
+
+      // Target B-School Calls
+      calls: {
+        'IIM Ahmedabad': { shortlisted: true, status: 'Interview Call Shortlisted', tier: 'BLACKI' },
+        'IIM Bangalore': { shortlisted: false, status: 'Not Shortlisted', tier: 'BLACKI' },
+        'IIM Calcutta': { shortlisted: false, status: 'Not Shortlisted', tier: 'BLACKI' },
+        'IIM Lucknow': { shortlisted: true, status: 'Interview Call Shortlisted', tier: 'BLACKI' },
+        'IIM Kozhikode': { shortlisted: true, status: 'Interview Scheduled / Attended', tier: 'BLACKI' },
+        'IIM Indore': { shortlisted: true, status: 'Interview Call Shortlisted', tier: 'BLACKI' },
+        'XLRI Jamshedpur': { shortlisted: true, status: 'Interview Scheduled / Attended', tier: 'Premier' },
+        'FMS Delhi': { shortlisted: false, status: 'Not Shortlisted', tier: 'Premier' },
+        'SPJIMR Mumbai': { shortlisted: true, status: 'Final Offer Converted 🏆', tier: 'Premier' },
+        'CAP IIMs': { shortlisted: true, status: 'Interview Call Shortlisted', tier: 'CAP' }
+      },
+
+      // Extracurriculars & PORs
+      pors: 'Placement Coordinator, College Placement Cell (managed 45+ company recruitment drives); Head of Editorial Board, Annual Commerce Journal.',
+      certifications: 'CFA Level 1 Candidate; Bloomberg Market Concepts (BMC) Certified; Advanced Financial Modeling (NSE Academy).',
+      extracurriculars: 'National Semi-Finalist, Shri Ram Economics Debate 2023; College Badminton Team Captain; Core Volunteer with Robin Hood Army (hunger relief drives).',
+
+      // Master PI Pitches
+      elevatorPitch: 'I am a B.Com (Hons) graduate from SRCC with a strong academic foundation in financial markets and accounting. As Placement Coordinator in college, I led corporate outreach for 45+ premier recruiters, which ignited my passion for strategic problem solving. I am now pursuing an MBA to bridge analytical finance with large-scale corporate management and strategy consulting.',
+      whyMba: 'While my commerce degree provided solid groundwork in financial statements and corporate finance, tackling broader enterprise strategy requires formal training in marketing, operations, and organizational leadership. An MBA gives me the multidisciplinary toolkit, case-method rigour, and high-caliber peer cohort needed to accelerate into management consulting.',
+      careerGoals: 'Short-term: Management Consulting / Corporate Strategy Associate at a leading global consultancy (MBB/Tier-1). Long-term: Lead strategic initiatives or venture investments in emerging market consumer businesses.'
+    };
+
+    let studentProfile = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+
+    function setWorkexMode(isFresher) {
+      studentProfile.isFresher = isFresher;
+      const btnF = document.getElementById('btnFresher');
+      const btnE = document.getElementById('btnExperienced');
+      const fBox = document.getElementById('fresherNoticeBox');
+      const eBox = document.getElementById('experiencedFormBox');
+      
+      if (btnF) btnF.classList.toggle('active', isFresher);
+      if (btnE) btnE.classList.toggle('active', !isFresher);
+      if (fBox) fBox.classList.toggle('hidden', !isFresher);
+      if (eBox) eBox.classList.toggle('hidden', isFresher);
+      
+      updateWorkexYearsLive();
+      applyProfileToUI();
+    }
+
+    function updateWorkexYearsLive() {
+      const monthsEl = document.getElementById('profWorkexMonths');
+      const months = monthsEl ? (parseInt(monthsEl.value, 10) || 0) : 0;
+      const years = (months / 12).toFixed(1);
+      const badge = document.getElementById('workexYearsBadge');
+      if (badge) badge.textContent = `${years} Years`;
+
+      const note = document.getElementById('workexBracketNote');
+      if (note) {
+        if (months < 12) {
+          note.textContent = '1–11 months: Entry level work-ex; partial composite points at IIMs.';
+        } else if (months >= 12 && months < 24) {
+          note.textContent = '12–23 months: Good bracket; accumulates solid tenure marks.';
+        } else if (months >= 24 && months <= 36) {
+          note.textContent = 'Optimal B-school sweet spot: 24–36 months (Maximum weightage at IIMA, B, C, L, K).';
+        } else {
+          note.textContent = '36+ months: Senior bracket; highlight leadership, team mentorship and promotions in PI.';
+        }
+      }
+    }
+
+    function updateProfileLive() {
+      applyProfileToUI();
+    }
+
+    function renderCallCards() {
+      const container = document.getElementById('callCardsGrid');
+      if (!container) return;
+
+      const entries = Object.entries(studentProfile.calls);
+      container.innerHTML = entries.map(([school, data]) => {
+        const isShortlisted = data.shortlisted;
+        return `
+          <div class="call-card ${isShortlisted ? 'shortlisted' : ''}" id="card-call-${school.replace(/\s+/g, '')}">
+            <div class="call-card-header">
+              <label class="call-card-check">
+                <input type="checkbox" ${isShortlisted ? 'checked' : ''} onchange="toggleCallCard('${school}', this.checked)" />
+                <span>${school}</span>
+              </label>
+              <span class="subtext" style="font-size:0.75rem; font-weight:700;">${data.tier}</span>
+            </div>
+            <select style="font-size:0.8rem; padding:5px 8px;" onchange="updateCallStatus('${school}', this.value)">
+              <option value="Interview Call Shortlisted" ${data.status === 'Interview Call Shortlisted' ? 'selected' : ''}>Interview Call Shortlisted</option>
+              <option value="Interview Scheduled / Attended" ${data.status === 'Interview Scheduled / Attended' ? 'selected' : ''}>Interview Scheduled / Attended</option>
+              <option value="Final Offer Converted 🏆" ${data.status === 'Final Offer Converted 🏆' ? 'selected' : ''}>Final Offer Converted 🏆</option>
+              <option value="Waitlisted" ${data.status === 'Waitlisted' ? 'selected' : ''}>Waitlisted</option>
+              <option value="Not Shortlisted" ${data.status === 'Not Shortlisted' ? 'selected' : ''}>Not Shortlisted</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCallCard(school, isChecked) {
+      if (!studentProfile.calls[school]) {
+        studentProfile.calls[school] = { shortlisted: isChecked, status: isChecked ? 'Interview Call Shortlisted' : 'Not Shortlisted', tier: 'Top B-School' };
+      } else {
+        studentProfile.calls[school].shortlisted = isChecked;
+        if (isChecked && studentProfile.calls[school].status === 'Not Shortlisted') {
+          studentProfile.calls[school].status = 'Interview Call Shortlisted';
+        } else if (!isChecked) {
+          studentProfile.calls[school].status = 'Not Shortlisted';
+        }
+      }
+      renderCallCards();
+      applyProfileToUI();
+    }
+
+    function updateCallStatus(school, newStatus) {
+      if (studentProfile.calls[school]) {
+        studentProfile.calls[school].status = newStatus;
+        studentProfile.calls[school].shortlisted = (newStatus !== 'Not Shortlisted');
+      }
+      renderCallCards();
+      applyProfileToUI();
+    }
+
+    function saveStudentProfile() {
+      studentProfile.name = document.getElementById('profName').value.trim() || 'Aspirant';
+      studentProfile.email = document.getElementById('profEmail').value.trim();
+      studentProfile.phone = document.getElementById('profPhone').value.trim();
+      studentProfile.category = document.getElementById('profCategory').value;
+      studentProfile.gender = document.getElementById('profGender').value;
+      studentProfile.domicile = document.getElementById('profDomicile').value.trim();
+      studentProfile.stream = document.getElementById('profStream').value;
+
+      studentProfile.degree = document.getElementById('profDegree').value.trim() || 'Graduate';
+      studentProfile.specialization = document.getElementById('profSpecialization').value.trim();
+      studentProfile.college = document.getElementById('profCollege').value.trim();
+      studentProfile.gradScore = document.getElementById('profGradScore').value.trim();
+      studentProfile.gradYear = document.getElementById('profGradYear').value;
+      studentProfile.postgrad = document.getElementById('profPostgrad').value.trim();
+
+      studentProfile.twelfthScore = document.getElementById('prof12thScore').value.trim();
+      studentProfile.twelfthStream = document.getElementById('prof12thStream').value;
+      studentProfile.tenthScore = document.getElementById('prof10thScore').value.trim();
+      studentProfile.tenthBoard = document.getElementById('prof10thBoard').value;
+
+      studentProfile.workexMonths = parseInt(document.getElementById('profWorkexMonths').value, 10) || 0;
+      studentProfile.company = document.getElementById('profCompany').value.trim();
+      studentProfile.industry = document.getElementById('profIndustry').value;
+      studentProfile.role = document.getElementById('profRole').value.trim();
+      studentProfile.tenure = document.getElementById('profTenure').value.trim();
+      studentProfile.workexBullets = document.getElementById('profWorkexBullets').value.trim();
+      studentProfile.prevCompany = document.getElementById('profPrevCompany').value.trim();
+
+      studentProfile.catOverall = document.getElementById('profCatOverall').value.trim() || '0';
+      studentProfile.catVarc = document.getElementById('profCatVarc').value.trim();
+      studentProfile.catDilr = document.getElementById('profCatDilr').value.trim();
+      studentProfile.catQa = document.getElementById('profCatQa').value.trim();
+      studentProfile.xatScore = document.getElementById('profXat').value.trim();
+      studentProfile.gmatScore = document.getElementById('profGmat').value.trim();
+      studentProfile.otherExams = document.getElementById('profOtherExams').value.trim();
+
+      studentProfile.pors = document.getElementById('profPors').value.trim();
+      studentProfile.certifications = document.getElementById('profCertifications').value.trim();
+      studentProfile.extracurriculars = document.getElementById('profExtracurriculars').value.trim();
+
+      studentProfile.elevatorPitch = document.getElementById('profElevatorPitch').value.trim();
+      studentProfile.whyMba = document.getElementById('profWhyMba').value.trim();
+      studentProfile.careerGoals = document.getElementById('profCareerGoals').value.trim();
+
+      try {
+        localStorage.setItem('prepbridge_profile', JSON.stringify(studentProfile));
+      } catch (e) {
+        console.warn('Could not persist profile to localStorage', e);
+      }
+
+      applyProfileToUI();
+      showToast('Profile saved & synchronized across PrepBridge!');
+    }
+
+    function resetSampleProfile() {
+      studentProfile = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+      try {
+        localStorage.removeItem('prepbridge_profile');
+      } catch (e) {}
+      loadSavedStudentProfile();
+      showToast('Profile reset to demo sample.');
+    }
+
+    function copyProfileSummary() {
+      const p = studentProfile;
+      const workInfo = p.isFresher ? 'Fresher (0 Months)' : `${p.workexMonths || 0} Months at ${p.company || 'N/A'} (${p.role || 'N/A'}, ${p.industry || 'General'})`;
+      const activeCalls = Object.entries(p.calls || {})
+        .filter(([_, v]) => v.shortlisted)
+        .map(([k, v]) => `  • ${k}: ${v.status}`)
+        .join('\n') || '  • No calls logged yet';
+
+      const summaryText = `=============================================
+PREPBRIDGE B-SCHOOL CANDIDATE PROFILE
+=============================================
+• Name: ${p.name}
+• Category: ${p.category} | Gender: ${p.gender}
+• Domicile: ${p.domicile}
+• Academic Discipline: ${p.stream}
+
+ACADEMIC RECORD:
+• Undergrad Degree: ${p.degree} (${p.specialization})
+• University: ${p.college}
+• Grad Score: ${p.gradScore} [Batch of ${p.gradYear}]
+• Class 12th: ${p.twelfthScore} (${p.twelfthStream})
+• Class 10th: ${p.tenthScore} (${p.tenthBoard})
+• Post-Grad / Addl: ${p.postgrad}
+
+WORK EXPERIENCE:
+• Status: ${workInfo}
+${!p.isFresher && p.workexBullets ? '• Key Impact / STAR Bullets:\n' + p.workexBullets + '\n' : ''}
+ENTRANCE EXAM SCORES:
+• CAT Overall: ${p.catOverall}%ile (VARC: ${p.catVarc} | DILR: ${p.catDilr} | QA: ${p.catQa})
+• Other Exams: ${p.xatScore ? 'XAT: ' + p.xatScore + '%ile | ' : ''}${p.gmatScore ? 'GMAT: ' + p.gmatScore + ' | ' : ''}${p.otherExams || ''}
+
+B-SCHOOL CALL TRACKER:
+${activeCalls}
+
+PORS & CERTIFICATIONS:
+• Positions of Responsibility: ${p.pors}
+• Certifications: ${p.certifications}
+• Extracurriculars: ${p.extracurriculars}
+
+PI ELEVATOR PITCH & WHY MBA:
+• 60s Intro: ${p.elevatorPitch}
+• Why MBA: ${p.whyMba}
+• Career Goals: ${p.careerGoals}
+=============================================`;
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(summaryText).then(() => {
+          showToast('GDPI profile summary copied to clipboard!');
+        }).catch(() => {
+          showToast('Summary copied!');
+        });
+      } else {
+        showToast('Summary ready for clipboard.');
+      }
+    }
+
+    function applyProfileToUI() {
+      const name = (document.getElementById('profName') ? document.getElementById('profName').value.trim() : studentProfile.name) || studentProfile.name || 'Athira B.';
+      const initials = name.split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'AB';
+      
+      const avatarEl = document.getElementById('profAvatar');
+      if (avatarEl) avatarEl.textContent = initials;
+      
+      const heroNameEl = document.getElementById('profHeroName');
+      if (heroNameEl) heroNameEl.textContent = name;
+      
+      const degree = (document.getElementById('profDegree') ? document.getElementById('profDegree').value.trim() : studentProfile.degree) || studentProfile.degree;
+      const college = (document.getElementById('profCollege') ? document.getElementById('profCollege').value.trim() : studentProfile.college) || studentProfile.college;
+      const workCompany = (document.getElementById('profCompany') ? document.getElementById('profCompany').value.trim() : studentProfile.company) || studentProfile.company;
+      const workMonths = (document.getElementById('profWorkexMonths') ? document.getElementById('profWorkexMonths').value : studentProfile.workexMonths) || studentProfile.workexMonths;
+      const catOverall = (document.getElementById('profCatOverall') ? document.getElementById('profCatOverall').value.trim() : studentProfile.catOverall) || studentProfile.catOverall;
+      const streamVal = (document.getElementById('profStream') ? document.getElementById('profStream').value : studentProfile.stream) || studentProfile.stream;
+      const genderVal = (document.getElementById('profGender') ? document.getElementById('profGender').value : studentProfile.gender) || studentProfile.gender;
+
+      const workSummary = studentProfile.isFresher ? 'Fresher' : `${workMonths} mo. ${workCompany || 'Work-Ex'}`;
+      const heroSubEl = document.getElementById('profHeroSubtitle');
+      if (heroSubEl) heroSubEl.textContent = `${degree} · ${college} · ${workSummary}`;
+
+      // Hero Badges
+      const heroCatBadge = document.getElementById('heroCatBadge');
+      if (heroCatBadge) heroCatBadge.textContent = `🎯 CAT: ${catOverall}%ile`;
+      
+      const isNonEngg = !streamVal.startsWith('engineering');
+      let streamLabel = 'AC-4 Commerce (+5 Diversity)';
+      if (streamVal === 'economics') streamLabel = 'AC-5 Economics (+5 Diversity)';
+      if (streamVal === 'arts') streamLabel = 'AC-3 Arts/Hum (+5 Diversity)';
+      if (streamVal === 'science') streamLabel = 'AC-1 Science (+5 Diversity)';
+      if (streamVal === 'medicine') streamLabel = 'AC-2 Medicine (+5 Diversity)';
+      if (streamVal === 'ca') streamLabel = 'AC-4 CA/CS (+5 Diversity)';
+      if (!isNonEngg) streamLabel = 'Engineering Stream (Core)';
+      
+      const heroDivBadge = document.getElementById('heroDiversityBadge');
+      if (heroDivBadge) heroDivBadge.textContent = (isNonEngg ? '★ ' : '') + streamLabel;
+      
+      const heroGenBadge = document.getElementById('heroGenderBadge');
+      if (heroGenBadge) heroGenBadge.textContent = genderVal === 'Female' ? '♀ Female (+2-5 Pts)' : (genderVal === 'Other' ? '⚧ Non-Binary (+Diversity)' : '♂ Male');
+      
+      const heroWorkBadge = document.getElementById('heroWorkexBadge');
+      if (heroWorkBadge) heroWorkBadge.textContent = studentProfile.isFresher ? '🎓 Fresher Candidate' : `💼 ${workMonths} mo. Work-Ex`;
+
+      // Academics Rating Calculation (10th / 12th / Grad)
+      const parseScore = (str) => {
+        const m = (str || '').match(/(\d+(\.\d+)?)/);
+        return m ? parseFloat(m[1]) : 85;
+      };
+      const t10Str = document.getElementById('prof10thScore') ? document.getElementById('prof10thScore').value : studentProfile.tenthScore;
+      const t12Str = document.getElementById('prof12thScore') ? document.getElementById('prof12thScore').value : studentProfile.twelfthScore;
+      const tgStr = document.getElementById('profGradScore') ? document.getElementById('profGradScore').value : studentProfile.gradScore;
+
+      const t10 = parseScore(t10Str);
+      const t12 = parseScore(t12Str);
+      const tg = parseScore(tgStr);
+
+      const r10 = t10 >= 90 ? '9' : (t10 >= 80 ? '8' : '7');
+      const r12 = t12 >= 90 ? '9' : (t12 >= 80 ? '8' : '7');
+      const rg = (tg >= 80 || (tg >= 8 && tg <= 10)) ? '8' : (tg >= 70 ? '7' : '6');
+      const acadsRating = `${r10} / ${r12} / ${rg}`;
+      
+      const metricAcadsEl = document.getElementById('metricAcadsRating');
+      if (metricAcadsEl) metricAcadsEl.textContent = acadsRating;
+      const acadsBadgePill = document.getElementById('acadsBadgePill');
+      if (acadsBadgePill) acadsBadgePill.textContent = `Acads: ${acadsRating} Rating`;
+
+      // Calls Count
+      const activeCallsCount = Object.values(studentProfile.calls || {}).filter(c => c.shortlisted).length;
+      const metricCallsEl = document.getElementById('metricCallsCount');
+      if (metricCallsEl) metricCallsEl.textContent = `${activeCallsCount} Calls`;
+      const activeCallsBadge = document.getElementById('activeCallsBadge');
+      if (activeCallsBadge) activeCallsBadge.textContent = `${activeCallsCount} Calls Active`;
+
+      // Today Dashboard Banner
+      const todayBannerSubtext = document.getElementById('todayProfileSubtext');
+      if (todayBannerSubtext) {
+        todayBannerSubtext.textContent = `Profile: ${name} · ${degree} · ${workSummary} · CAT ${catOverall}%ile`;
+      }
+
+      // Mentor View sync
+      const menteeNameEl = document.getElementById('mentorMenteeName');
+      if (menteeNameEl) menteeNameEl.textContent = name;
+      const menteeSubEl = document.getElementById('mentorMenteeSubtext');
+      if (menteeSubEl) menteeSubEl.textContent = `9:30 PM · ${degree} ${studentProfile.isFresher ? 'Fresher' : 'Work-Ex'} · Shortlist Active`;
+      
+      const historyMenteeCell = document.getElementById('mentorHistoryMenteeCell');
+      if (historyMenteeCell) {
+        historyMenteeCell.innerHTML = `<strong>${name}</strong> (${degree} ${studentProfile.isFresher ? 'Fresher' : 'Work-Ex'})`;
+      }
+
+      // Sync current candidate
+      currentCandidate = name;
+    }
+
+    function loadSavedStudentProfile() {
+      try {
+        const raw = localStorage.getItem('prepbridge_profile');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          studentProfile = Object.assign({}, DEFAULT_PROFILE, parsed);
+          if (parsed.calls) studentProfile.calls = Object.assign({}, DEFAULT_PROFILE.calls, parsed.calls);
+        }
+      } catch (e) {
+        console.warn('Error reading profile from localStorage', e);
+      }
+
+      // Populate form fields
+      if (document.getElementById('profName')) document.getElementById('profName').value = studentProfile.name || '';
+      if (document.getElementById('profEmail')) document.getElementById('profEmail').value = studentProfile.email || '';
+      if (document.getElementById('profPhone')) document.getElementById('profPhone').value = studentProfile.phone || '';
+      if (document.getElementById('profCategory')) document.getElementById('profCategory').value = studentProfile.category || 'General';
+      if (document.getElementById('profGender')) document.getElementById('profGender').value = studentProfile.gender || 'Female';
+      if (document.getElementById('profDomicile')) document.getElementById('profDomicile').value = studentProfile.domicile || '';
+      if (document.getElementById('profStream')) document.getElementById('profStream').value = studentProfile.stream || 'commerce';
+
+      if (document.getElementById('profDegree')) document.getElementById('profDegree').value = studentProfile.degree || '';
+      if (document.getElementById('profSpecialization')) document.getElementById('profSpecialization').value = studentProfile.specialization || '';
+      if (document.getElementById('profCollege')) document.getElementById('profCollege').value = studentProfile.college || '';
+      if (document.getElementById('profGradScore')) document.getElementById('profGradScore').value = studentProfile.gradScore || '';
+      if (document.getElementById('profGradYear')) document.getElementById('profGradYear').value = studentProfile.gradYear || '2024';
+      if (document.getElementById('profPostgrad')) document.getElementById('profPostgrad').value = studentProfile.postgrad || '';
+
+      if (document.getElementById('prof12thScore')) document.getElementById('prof12thScore').value = studentProfile.twelfthScore || '';
+      if (document.getElementById('prof12thStream')) document.getElementById('prof12thStream').value = studentProfile.twelfthStream || 'Commerce (with Math)';
+      if (document.getElementById('prof10thScore')) document.getElementById('prof10thScore').value = studentProfile.tenthScore || '';
+      if (document.getElementById('prof10thBoard')) document.getElementById('prof10thBoard').value = studentProfile.tenthBoard || 'CBSE - 2019';
+
+      if (document.getElementById('profWorkexMonths')) document.getElementById('profWorkexMonths').value = studentProfile.workexMonths || 0;
+      if (document.getElementById('profCompany')) document.getElementById('profCompany').value = studentProfile.company || '';
+      if (document.getElementById('profIndustry')) document.getElementById('profIndustry').value = studentProfile.industry || 'BFSI / Investment Banking';
+      if (document.getElementById('profRole')) document.getElementById('profRole').value = studentProfile.role || '';
+      if (document.getElementById('profTenure')) document.getElementById('profTenure').value = studentProfile.tenure || '';
+      if (document.getElementById('profWorkexBullets')) document.getElementById('profWorkexBullets').value = studentProfile.workexBullets || '';
+      if (document.getElementById('profPrevCompany')) document.getElementById('profPrevCompany').value = studentProfile.prevCompany || '';
+
+      if (document.getElementById('profCatOverall')) document.getElementById('profCatOverall').value = studentProfile.catOverall || '';
+      if (document.getElementById('profCatVarc')) document.getElementById('profCatVarc').value = studentProfile.catVarc || '';
+      if (document.getElementById('profCatDilr')) document.getElementById('profCatDilr').value = studentProfile.catDilr || '';
+      if (document.getElementById('profCatQa')) document.getElementById('profCatQa').value = studentProfile.catQa || '';
+      if (document.getElementById('profXat')) document.getElementById('profXat').value = studentProfile.xatScore || '';
+      if (document.getElementById('profGmat')) document.getElementById('profGmat').value = studentProfile.gmatScore || '';
+      if (document.getElementById('profOtherExams')) document.getElementById('profOtherExams').value = studentProfile.otherExams || '';
+
+      if (document.getElementById('profPors')) document.getElementById('profPors').value = studentProfile.pors || '';
+      if (document.getElementById('profCertifications')) document.getElementById('profCertifications').value = studentProfile.certifications || '';
+      if (document.getElementById('profExtracurriculars')) document.getElementById('profExtracurriculars').value = studentProfile.extracurriculars || '';
+
+      if (document.getElementById('profElevatorPitch')) document.getElementById('profElevatorPitch').value = studentProfile.elevatorPitch || '';
+      if (document.getElementById('profWhyMba')) document.getElementById('profWhyMba').value = studentProfile.whyMba || '';
+      if (document.getElementById('profCareerGoals')) document.getElementById('profCareerGoals').value = studentProfile.careerGoals || '';
+
+      setWorkexMode(studentProfile.isFresher);
+      renderCallCards();
+      applyProfileToUI();
+    }
+
+    // Initialize Student Profile
+    loadSavedStudentProfile();
+  </script>
+</body>
+</html>
